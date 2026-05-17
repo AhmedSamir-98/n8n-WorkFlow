@@ -1,0 +1,181 @@
+{
+  "name": "8- Research Agent Searches the internet about a specific topic and writes an executive summary",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "research-agent",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "78549f18-ca1b-41a2-b972-c7b1d88e1a6f",
+      "name": "Webhook",
+      "webhookId": "43bd3ea8-e9de-449e-9c24-53f272d779fe"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Research Agent.\n\nResearch topic:\n{{ $json.body.topic }}\n\nGenerate:\nanswer shortly",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "86cf42d1-cff5-4861-aa6d-3af0ccdd3b65",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search the internet for information related to a topic.\nInput should be a search query.",
+        "url": "https://serpapi.com/search.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "api_key",
+              "value": ""
+            },
+            {
+              "name": "engine",
+              "value": "google"
+            },
+            {
+              "name": "q",
+              "value": "={{ $fromAI(\"query\") }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        464,
+        224
+      ],
+      "id": "9f4228f2-6206-4332-a207-770e5033f766",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.output }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "enableStreaming": true
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        560,
+        48
+      ],
+      "id": "7ea7147c-0f40-42ac-9fba-f164ed5ece40",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": "mistral-large-latest",
+        "options": {
+          "maxTokens": 200
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "51e4e805-f0c6-4d8f-b572-ab94698be3a4",
+      "name": "Mistral Cloud Chat Model",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "pu1tPLzqnHavms4u",
+          "name": "Mistral Cloud account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "1c759e9c-2370-48a4-9fea-dda3acdf4337",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f4eddab6826037e01cd893badc9a7afe7c7b2a5ae4d2a928eaa6c1da7109bb6a"
+  },
+  "id": "yydq3DP6rD66GYcN",
+  "tags": []
+}
